@@ -55,8 +55,12 @@
     @media (max-width: 620px) { .brand-lockup { gap: 12px; } .publisher { flex-basis: 64px; font-size: 8px; } .publisher img { width: 64px; height: 64px; } }
     @media (max-height: 600px) and (min-width: 621px) { .city-logo { width: 310px; } .brand-lockup { max-width: 450px; } }
     .intro { color: #b1bfc2; font-size: 13px; line-height: 1.8; max-width: 470px; margin: 0 0 30px; }
-    #launch { display: inline-flex; align-items: center; gap: 42px; padding: 16px 20px; background: var(--accent); color: #10231d; font-size: 12px; font-weight: 800; border: 0; }
+    .gate-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: stretch; }
+    #launch, #read-blog { display: inline-flex; align-items: center; gap: 10px; padding: 16px 20px; font-size: 12px; font-weight: 800; border: 0; }
+    #launch { gap: 42px; background: var(--accent); color: #10231d; }
     #launch:hover { background: #d0ffe3; }
+    #read-blog { background: transparent; color: var(--accent); border: 1px solid #557568; letter-spacing: .04em; }
+    #read-blog:hover { border-color: var(--accent); background: #14211e; color: #fff; }
     .hint { color: var(--muted); font-size: 10px; line-height: 1.7; margin-top: 20px; }
     #loading { max-width: 460px; margin-top: 28px; }
     .loading-label { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: .04em; margin-bottom: 12px; }
@@ -101,7 +105,7 @@
       .desktop-ui .eyebrow, .desktop-ui .hint, .desktop-ui #controls p { font-size: 14px; }
       .desktop-ui .publisher { font-size: 11px; }
       .desktop-ui .intro { font-size: 18px; max-width: 640px; line-height: 1.6; }
-      .desktop-ui #launch, .desktop-ui #controls, .desktop-ui #error, .desktop-ui #media-support { font-size: 16px; }
+      .desktop-ui #launch, .desktop-ui #read-blog, .desktop-ui #controls, .desktop-ui #error, .desktop-ui #media-support { font-size: 16px; }
       .desktop-ui .loading-label { font-size: 15px; }
       .desktop-ui #error pre { font-size: 13px; }
       .desktop-ui #controls { width: min(420px, calc(100% - 36px)); max-height: calc(100% - 28px); overflow: auto; }
@@ -143,7 +147,10 @@
           <output id="media-copy-status" role="status"></output>
         </section>
         <p class="hint">© 2026 Machine Publishers, LLC · Original game code: <a class="site-address" href="license.html" target="_blank" rel="noopener noreferrer">GNU AGPLv3-or-later · License, source + trademarks</a></p>
-        <button id="launch">LOAD CITY <span aria-hidden="true">↗</span></button>
+        <div class="gate-actions" id="gate-launch-actions">
+          <button type="button" id="launch">LOAD CITY <span aria-hidden="true">↗</span></button>
+          <button type="button" id="read-blog">READ BLOG <span aria-hidden="true">↓</span></button>
+        </div>
         <p class="hint" id="launch-hint">Keyboard + mouse or two-thumb touch controls.<br>After loading, choose PLAY to enter the city and enable sound.</p>
         <div id="loading" hidden>
           <div class="loading-label"><span id="loading-label">CONNECTING TO CITY</span><span id="percent">0%</span></div>
@@ -256,6 +263,30 @@
     const stage = document.getElementById("stage");
     const gate = document.getElementById("gate");
     const launch = document.getElementById("launch");
+    const readBlog = document.getElementById("read-blog");
+    function scrollToSiteDevlog() {
+      const homeUrl = new URL("/#devlog", location.origin).href;
+      if (window.parent !== window) {
+        try {
+          if (window.parent.location.origin === location.origin) {
+            const path = window.parent.location.pathname;
+            if (path === "/" || path === "") {
+              window.parent.postMessage({ type: "slop-city-scroll-devlog" }, location.origin);
+              return;
+            }
+          }
+        } catch (_) {}
+        window.parent.location.href = homeUrl;
+        return;
+      }
+      if (location.pathname === "/" || location.pathname === "") {
+        location.hash = "devlog";
+        document.getElementById("devlog")?.scrollIntoView({ block: "start" });
+        return;
+      }
+      location.assign(homeUrl);
+    }
+    readBlog.addEventListener("click", scrollToSiteDevlog);
     const loading = document.getElementById("loading");
     const status = document.getElementById("status");
     const fullscreen = document.getElementById("fullscreen");
@@ -889,6 +920,7 @@
       resizeGame();
       loadingStarted = true;
       launch.hidden = true;
+      readBlog.hidden = true;
       document.getElementById("launch-hint").hidden = true;
       loading.hidden = false;
       status.textContent = "DOWNLOADING CITY";
