@@ -1,3 +1,11 @@
+### Thank you to our sponsors!
+ * [Cold War 2™](https://ColdWar2.org/)
+ * [Ai Lives Don't Matter™](https://AiLivesDontMatter.com/)
+ * [Empire Angel™](https://EmpireAngel.org/)
+ * [SLOP CITY™](https://SLOPCITY.org/)
+ * [Digilore™](https://Digilore.org)
+
+
 # SLOP CITY™
 
 © 2026 Machine Publishers, LLC
